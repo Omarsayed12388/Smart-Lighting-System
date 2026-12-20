@@ -1,18 +1,12 @@
-void handleCountdown() {
-  unsigned long elapsed = millis() - lastPresenceTime;
+long getDistanceCm() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
 
-  if (elapsed >= TIMEOUT_MS) {
-    roomOccupied = false;
-    inCountdown = false;
-    lastDisplayedSec = -1;
-    digitalWrite(RELAY_PIN, RELAY_OFF);
-    showEmpty();
-  } else {
-    inCountdown = true;
-    long remainingSec = (TIMEOUT_MS - elapsed + 999) / 1000;
-    if (remainingSec != lastDisplayedSec) {
-      lastDisplayedSec = remainingSec;
-      showCountdown(remainingSec);
-    }
-  }
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+  if (duration == 0) return 999;
+
+  return (duration * 0.034) / 2;
 }
